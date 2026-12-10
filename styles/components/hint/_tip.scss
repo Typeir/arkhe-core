@@ -1,0 +1,197 @@
+/**
+ * @fileoverview Delegated tips: the tooltip's bubble and tail on a native
+ * hint popover. CSS anchor positioning places it against the layer's proxy
+ * anchor, a fixed box the size of the mark, and flips it when it does not
+ * fit. The tail is the popover's `::before`, so a rich tip needs no markup
+ * for it; script measures the placed tip and says which side of the mark
+ * it ended on (`data-side`) and where along the edge the mark's centre
+ * falls. The popover fades in from `@starting-style` and stays in the top
+ * layer while it fades out. It takes the pointer even while an open modal
+ * has turned pointer events off on the body.
+ */
+
+@use 'sass:list';
+@use '../../motion' as *;
+@use '../../part' as *;
+@use 'tooltip' as *;
+
+/**
+ * Gap between the mark and the bubble; `HINT_GUTTER` in core.
+ */
+$tip-gap: 8px;
+
+/**
+ * Each placement: its position area, the flip that keeps it in view, and
+ * the side of the bubble that faces the mark, which holds the gap.
+ */
+$tip-placements: (
+  'top': (
+    top,
+    flip-block,
+    bottom,
+  ),
+  'top-start': (
+    top span-right,
+    flip-block,
+    bottom,
+  ),
+  'top-end': (
+    top span-left,
+    flip-block,
+    bottom,
+  ),
+  'bottom': (
+    bottom,
+    flip-block,
+    top,
+  ),
+  'bottom-start': (
+    bottom span-right,
+    flip-block,
+    top,
+  ),
+  'bottom-end': (
+    bottom span-left,
+    flip-block,
+    top,
+  ),
+  'left': (
+    left,
+    flip-inline,
+    right,
+  ),
+  'left-start': (
+    left span-bottom,
+    flip-inline,
+    right,
+  ),
+  'left-end': (
+    left span-top,
+    flip-inline,
+    right,
+  ),
+  'right': (
+    right,
+    flip-inline,
+    left,
+  ),
+  'right-start': (
+    right span-bottom,
+    flip-inline,
+    left,
+  ),
+  'right-end': (
+    right span-top,
+    flip-inline,
+    left,
+  ),
+);
+
+/**
+ * Puts the tail on `$edge` of the bubble, pointing out of it.
+ *
+ * @param {string} $edge - Side of the bubble that faces the mark.
+ */
+@mixin tip-tail($edge) {
+  @if $edge == bottom {
+    top: 100%;
+    left: var(--tip-tail-x, 50%);
+    rotate: 225deg;
+  } @else if $edge == top {
+    top: 0;
+    left: var(--tip-tail-x, 50%);
+    rotate: 45deg;
+  } @else if $edge == right {
+    top: var(--tip-tail-y, 50%);
+    left: 100%;
+    rotate: 135deg;
+  } @else {
+    top: var(--tip-tail-y, 50%);
+    left: 0;
+    rotate: -45deg;
+  }
+}
+
+@mixin tip {
+  @include part('hint-tip', 'anchor') {
+    position: fixed;
+    top: var(--tip-y, 0);
+    left: var(--tip-x, 0);
+    width: var(--tip-w, 0);
+    height: var(--tip-h, 0);
+    pointer-events: none;
+  }
+
+  @include part('hint-tip', 'content') {
+    @include tooltip-bubble;
+    inset: auto;
+    margin: 0;
+    margin-bottom: $tip-gap;
+    overflow: visible;
+    pointer-events: auto;
+    position-area: top;
+    position-try-fallbacks: flip-block;
+    opacity: 0;
+    transition:
+      opacity 0.15s ease,
+      display 0.15s allow-discrete,
+      overlay 0.15s allow-discrete;
+
+    &:popover-open {
+      opacity: 1;
+      transition:
+        opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+        display 0.18s allow-discrete,
+        overlay 0.18s allow-discrete;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    &::before {
+      @include tooltip-tail-edges;
+      @include tip-tail(bottom);
+      content: '';
+      position: absolute;
+      width: $tooltip-tail;
+      height: $tooltip-tail;
+      background-color: var(--tooltip-ground);
+      translate: -50% -50%;
+    }
+
+    @each $placement, $spec in $tip-placements {
+      $edge: list.nth($spec, 3);
+
+      &[data-placement='#{$placement}'] {
+        margin: 0;
+        margin-#{$edge}: $tip-gap;
+        position-area: list.nth($spec, 1);
+        position-try-fallbacks: list.nth($spec, 2);
+      }
+    }
+
+    @each $side, $edge in (top: bottom, bottom: top, left: right, right: left) {
+      &[data-side='#{$side}']::before {
+        @include tip-tail($edge);
+      }
+    }
+
+    @include still {
+      &,
+      &:popover-open {
+        transition: none;
+      }
+    }
+  }
+
+  @include part('hint-tip', 'heading') {
+    display: block;
+    font-weight: 600;
+  }
+
+  @include part('hint-tip', 'body') {
+    display: block;
+    white-space: pre-line;
+  }
+}

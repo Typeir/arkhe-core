@@ -14,6 +14,7 @@
 @use 'components/field/field';
 @use 'components/overlay/floating';
 @use 'components/hint/card';
+@use 'components/hint/tip';
 @use 'components/hint/tooltip';
 @use 'components/field/numeric';
 @use 'components/choice/radio';
@@ -35,6 +36,7 @@
   @include floating.floating;
   @include card.card;
   @include tooltip.tooltip;
+  @include tip.tip;
   @include numeric.numeric;
   @include radio.radio;
   @include select.select;

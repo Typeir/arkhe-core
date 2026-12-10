@@ -38,6 +38,13 @@ export interface HintHandle {
  */
 export class HintNode {
   /**
+   * Every attached node, for hints that join the tree by DOM position.
+   *
+   * @type {Set<HintNode>}
+   */
+  static readonly #live = new Set<HintNode>();
+
+  /**
    * Node of the hint this one renders in, `undefined` at the top.
    *
    * @type {HintNode | undefined}
@@ -81,6 +88,30 @@ export class HintNode {
   }
 
   /**
+   * The innermost attached hint whose own trigger or positioner holds
+   * `target`: the parent a hint shown for `target` renders in.
+   *
+   * @param {RootNode} root - Root node holding the elements.
+   * @param {EventTarget | null} target - Element a hint is shown for.
+   * @returns {HintNode | undefined} Innermost node, if any.
+   */
+  static around(
+    root: RootNode,
+    target: EventTarget | null,
+  ): HintNode | undefined {
+    if (!isNode(target)) return undefined;
+    let found: HintNode | undefined;
+    for (const node of HintNode.#live) {
+      const own = node.#handle?.ids() ?? [];
+      const inside = own.some(
+        (id) => root.getElementById(id)?.contains(target) ?? false,
+      );
+      if (inside && (!found || node.#depth() > found.#depth())) found = node;
+    }
+    return found;
+  }
+
+  /**
    * Binds the owning hint and joins the parent.
    *
    * @param {HintHandle} handle - Close, leave check, ids.
@@ -89,9 +120,11 @@ export class HintNode {
   attach(handle: HintHandle): () => void {
     const { parent } = this;
     this.#handle = handle;
+    HintNode.#live.add(this);
     if (parent) parent.#children.add(this);
     return () => {
       this.#handle = null;
+      HintNode.#live.delete(this);
       if (!parent) return;
       parent.#children.delete(this);
       parent.#settle();
@@ -167,6 +200,15 @@ export class HintNode {
    */
   nested(): boolean {
     return this.#holding();
+  }
+
+  /**
+   * How many hints this one renders in.
+   *
+   * @returns {number} Ancestor count.
+   */
+  #depth(): number {
+    return this.parent ? this.parent.#depth() + 1 : 0;
   }
 
   /**
