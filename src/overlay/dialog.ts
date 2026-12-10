@@ -87,7 +87,7 @@ export function dialogMachineProps(
 ): DialogMachineProps {
   const open = input.open && (input.ready ?? true);
   const memory = input.focusReturn;
-  memory?.track(open, input.getRootNode());
+  memory?.track(open, input.getRootNode);
   return definedOnly({
     id: input.id,
     open,

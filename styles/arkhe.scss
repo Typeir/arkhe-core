@@ -18,6 +18,7 @@
 @use 'components/field/numeric';
 @use 'components/choice/radio';
 @use 'components/select/select';
+@use 'components/section/separator';
 @use 'components/section/tabs';
 @use 'components/choice/toggle';
 @use 'components/list/virtual';
@@ -38,6 +39,7 @@
   @include numeric.numeric;
   @include radio.radio;
   @include select.select;
+  @include separator.separator;
   @include tabs.tabs;
   @include toggle.toggle;
   @include virtual.virtual;

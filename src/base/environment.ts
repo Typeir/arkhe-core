@@ -56,6 +56,16 @@ export function documentOf(root: RootNode): Document {
 }
 
 /**
+ * Message thrown when the root node is read where there is no document.
+ *
+ * @constant NO_DOCUMENT
+ * @type {string}
+ */
+const NO_DOCUMENT =
+  'Arkhé: getRootNode() ran with no document, as in server rendering. ' +
+  'Read the root node in an effect or an event handler, never while rendering.';
+
+/**
  * The root outside any `ArkheEnvironment`: the main window's document.
  *
  * @function mainRoot
@@ -64,7 +74,7 @@ export function documentOf(root: RootNode): Document {
  */
 function mainRoot(): RootNode {
   const doc = mainDocument();
-  if (!doc) throw new ReferenceError('document is not defined');
+  if (!doc) throw new ReferenceError(NO_DOCUMENT);
   return doc;
 }
 

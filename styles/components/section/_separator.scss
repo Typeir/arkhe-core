@@ -1,0 +1,89 @@
+/**
+ * @fileoverview Separator: a thin bar between two panes with a grip of three
+ * rhombus pips on a bevelled plate. The bar blocks only the touch gesture
+ * along its travel, so the page still scrolls across it the other way. The
+ * pointer target is 24px, or `--hit-min` on a coarse pointer, while the bar
+ * is drawn thin. Hover, focus and drag light the bar and its pips; focus
+ * also draws the ring.
+ */
+
+@use '../../motion' as *;
+@use '../../part' as *;
+@use '../../shape' as *;
+
+/**
+ * Thickness of the bar as drawn.
+ */
+$separator-size: var(--space-2);
+
+@mixin separator {
+  @include part('separator', 'root') {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: $separator-size;
+    border-inline: var(--border-width-xs) solid var(--color-border);
+    background: var(--color-bg-tertiary);
+    cursor: col-resize;
+    touch-action: pan-y;
+    user-select: none;
+    transition:
+      background-color var(--dur-2) ease,
+      border-color var(--dur-2) ease;
+    @include hit-area;
+    @include focus-ring;
+
+    @include still {
+      transition: none;
+    }
+
+    &[data-orientation='horizontal'] {
+      inline-size: auto;
+      block-size: $separator-size;
+      border-inline: 0;
+      border-block: var(--border-width-xs) solid var(--color-border);
+      cursor: row-resize;
+      touch-action: pan-x;
+    }
+
+    &:hover,
+    &:focus-visible,
+    &[data-dragging] {
+      border-color: var(--color-accent);
+      background: var(--color-accent-a10);
+    }
+  }
+
+  @include part('separator', 'grip') {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-2) 2px;
+    translate: -50% -50%;
+    background: var(--color-surface);
+    pointer-events: none;
+
+    @supports (corner-shape: bevel) {
+      border-radius: 3px;
+      corner-shape: bevel;
+    }
+
+    > span {
+      @include rhombus-marker(5px);
+    }
+  }
+
+  @include part('separator', 'root') {
+    &[data-orientation='horizontal'] > [data-part='grip'] {
+      flex-direction: row;
+      padding: 2px var(--space-2);
+    }
+
+    &:is(:hover, :focus-visible, [data-dragging]) > [data-part='grip'] > span {
+      @include rhombus-lit;
+    }
+  }
+}

@@ -140,15 +140,16 @@ export class FocusReturn {
   /**
    * Feeds the wanted open state. The first `true` of each opening keeps the
    * root's focused element, else the last one pressed, and ranks its
-   * neighbours.
+   * neighbours. The root is read only then, so a closed modal renders where
+   * there is no document, as on a server.
    *
    * @param {boolean} open - Open state about to apply.
-   * @param {RootNode} root - Document or shadow root of the modal.
+   * @param {() => RootNode} root - Reads the document or shadow root of the modal.
    * @returns {void}
    */
-  track(open: boolean, root: RootNode): void {
+  track(open: boolean, root: () => RootNode): void {
     if (open && !this.#opened) {
-      const active = root.activeElement;
+      const active = root().activeElement;
       const body = active?.ownerDocument.body;
       const pressed = this.#pressed?.isConnected ? this.#pressed : null;
       this.#opener = active && active !== body ? active : pressed;
