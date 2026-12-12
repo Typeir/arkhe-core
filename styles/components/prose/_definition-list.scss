@@ -1,0 +1,24 @@
+/**
+ * @fileoverview DefinitionList: terms in a column as wide as the longest
+ * one, descriptions in the rest. Terms are secondary text.
+ */
+
+@use '../../part' as *;
+
+@mixin definition-list {
+  @include part('definition-list', 'root') {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.2rem 1rem;
+    margin-block: 0.75rem;
+    font-size: 0.92rem;
+
+    dt {
+      color: var(--color-text-secondary);
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+}

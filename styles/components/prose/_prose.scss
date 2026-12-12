@@ -1,0 +1,51 @@
+/**
+ * @fileoverview Running text: a lede, a small paragraph, a faint inline
+ * aside and a block quotation whose `cite` is its source line. Measures are
+ * capped in `ch`; the lede and the quotation avoid a lone last word.
+ */
+
+@use '../../part' as *;
+
+/**
+ * Size of small and faint text.
+ */
+$prose-small: 0.875rem;
+
+@mixin prose {
+  @include part('lede', 'root') {
+    max-inline-size: 72ch;
+    margin-block-start: 0.6rem;
+    color: var(--color-text-secondary);
+    font-size: 1.2rem;
+    text-wrap: pretty;
+  }
+
+  @include part('small', 'root') {
+    color: var(--color-text-secondary);
+    font-size: $prose-small;
+  }
+
+  @include part('faint', 'root') {
+    color: var(--color-text-secondary);
+    font-size: $prose-small;
+  }
+
+  @include part('quote', 'root') {
+    max-inline-size: 64ch;
+    margin-block: 1.5rem;
+    margin-inline: 0;
+    padding-block: 0;
+    padding-inline: 1.25rem 0;
+    border-inline-start: 3px solid var(--color-primary);
+    font-style: italic;
+    text-wrap: pretty;
+
+    cite {
+      display: block;
+      margin-block-start: 0.3rem;
+      color: var(--color-text-secondary);
+      font-size: 0.85rem;
+      font-style: normal;
+    }
+  }
+}

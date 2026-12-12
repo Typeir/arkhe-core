@@ -6,9 +6,11 @@
 @use 'tokens';
 @use 'motion';
 @use 'components/action/button';
+@use 'components/prose/callout';
 @use 'components/choice/checkbox';
 @use 'components/action/chip';
 @use 'components/section/collapsible';
+@use 'components/prose/definition-list';
 @use 'components/overlay/dialog';
 @use 'components/feedback/feedback';
 @use 'components/field/field';
@@ -16,7 +18,9 @@
 @use 'components/hint/card';
 @use 'components/hint/tip';
 @use 'components/hint/tooltip';
+@use 'components/prose/nav';
 @use 'components/field/numeric';
+@use 'components/prose/prose';
 @use 'components/choice/radio';
 @use 'components/select/select';
 @use 'components/section/separator';
@@ -28,9 +32,11 @@
   @include tokens.tokens;
   @include motion.keyframes;
   @include button.button;
+  @include callout.callout;
   @include checkbox.checkbox;
   @include chip.chip;
   @include collapsible.collapsible;
+  @include definition-list.definition-list;
   @include dialog.dialog;
   @include feedback.feedback;
   @include field.field;
@@ -38,7 +44,9 @@
   @include card.card;
   @include tooltip.tooltip;
   @include tip.tip;
+  @include nav.nav;
   @include numeric.numeric;
+  @include prose.prose;
   @include radio.radio;
   @include select.select;
   @include separator.separator;

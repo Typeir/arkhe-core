@@ -1,0 +1,58 @@
+/**
+ * @fileoverview Callout: a side note on a ruled edge. Size `s` is small
+ * secondary text on a thin rule; size `m` keeps the text's own size on a
+ * thick rule. The tone colours the rule and the tag, and in a toned `m`
+ * note any `strong`.
+ */
+
+@use '../../part' as *;
+
+@mixin callout {
+  @include part('callout', 'root') {
+    --callout-tone: var(--color-border);
+    max-inline-size: 74ch;
+    margin-block: 0.6rem;
+    margin-inline: 0;
+    padding-block: 0.25rem;
+    padding-inline: 1rem 0;
+    border-inline-start: 3px solid var(--callout-tone);
+    color: var(--color-text-secondary);
+
+    &[data-tone='accent'] {
+      --callout-tone: var(--color-accent);
+    }
+
+    &[data-tone='warning'] {
+      --callout-tone: var(--color-warning);
+    }
+
+    &[data-size='s'] {
+      padding-block: 0.1rem;
+      padding-inline-start: 0.6rem;
+      border-inline-start-width: var(--border-width-s);
+      font-size: 0.9rem;
+    }
+
+    &[data-size='m']:not([data-tone='neutral']) {
+      padding-block: 0.4rem;
+      color: var(--color-text);
+
+      strong {
+        color: var(--callout-tone);
+      }
+    }
+  }
+
+  @include part('callout', 'tag') {
+    margin-inline-end: 0.35rem;
+    font-size: var(--font-size-small);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  @include part('callout', 'root') {
+    &:not([data-tone='neutral']) > [data-part='tag'] {
+      color: var(--callout-tone);
+    }
+  }
+}

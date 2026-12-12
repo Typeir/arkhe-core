@@ -14,6 +14,7 @@ export * from './hint/cardAccess.js';
 export * from './hint/cardDrag.js';
 export * from './hint/cardPlace.js';
 export * from './choice/checkbox.js';
+export * from './prose/callout.js';
 export * from './action/chip.js';
 export * from './section/collapsible.js';
 export * from './select/combobox.js';
